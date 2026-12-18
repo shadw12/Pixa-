@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحالف PIXA | Last War: Survival</title>
+    <!-- خط Cairo العربي من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        pixa: {
+                            red: '#E30A17',       /* الأحمر التركي */
+                            crimson: '#9B0610',
+                            gold: '#F59E0B',      /* الذهبي التكتيكي */
+                            dark: '#0A0B0E',
+                            card: '#13151B',
+                            border: '#252936',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #0A0B0E;
+            color: #F3F4F6;
+            overflow-x: hidden;
+        }
+
+        /* خلفية فنية تدمج العلم التركي كعلامة مائية فخمة */
+        .turkish-bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background:
+                radial-gradient(circle at 20% 25%, rgba(227, 10, 23, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 80% 75%, rgba(227, 10, 23, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.08) 0%, transparent 40%),
+                linear-gradient(135deg, #07080A 0%, #14090B 50%, #0A0B0E 100%);
+            pointer-events: none;
+        }
+
+        .flag-watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-8deg);
+            width: 85vw;
+            max-width: 980px;
+            opacity: 0.09;
+            filter: drop-shadow(0 0 60px rgba(227, 10, 23, 0.65));
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* تأثير زجاجي أنيق للبطاقات */
+        .glass-card {
+            background: rgba(19, 21, 27, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.25s ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(227, 10, 23, 0.45);
+            box-shadow: 0 10px 30px -10px rgba(227, 10, 23, 0.2);
+        }
+
+        /* شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0A0B0E;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2D3242;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #E30A17;
+        }
+
+        /* تنسيق الرسائل المنبثقة (Toast) */
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast-anim {
+            animation: slideUp 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-pixa-red selection:text-white">
+
+    <!-- طبقات الخلفية والعلم التركي الفني -->
+    <div class="turkish-bg-layer"></div>
+    <svg class="flag-watermark" viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+            <linearGradient id="trGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#E30A17" stop-opacity="0.9"/>
+                <stop offset="100%" stop-color="#8A050E" stop-opacity="0.4"/>
+            </linearGradient>
+        </defs>
+        <rect width="1200" height="800" rx="40" fill="url(#trGrad)"/>
+        <!-- الهلال -->
+        <circle cx="445" cy="400" r="200" fill="#FFFFFF"/>
+        <circle cx="495" cy="400" r="160" fill="#6E070D"/>
+        <!-- النجمة الخماسية -->
+        <polygon fill="#FFFFFF" points="700,400 798,432 738,348 738,452 798,368" transform="rotate(-18 745 400)"/>
+    </svg>
+
+    <!-- الشريط العلوي (Navbar) -->
+    <header class="sticky top-0 z-40 border-b border-white/10 bg-[#0A0B0E]/85 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- الشعار -->
+                <a href="#home" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-pixa-red to-pixa-crimson flex items-center justify-center shadow-lg shadow-pixa-red/30 border border-white/20 group-hover:scale-105 transition">
+                        <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V8.3l7-3.89v8.58z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="text-xl sm:text-2xl font-black tracking-wider text-white flex items-center gap-2">
+                            <span>PIXA</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-pixa-red/20 text-pixa-red border border-pixa-red/40">TR</span>
+                        </div>
+                        <p class="text-[11px] text-gray-400 -mt-1">Last War: Survival</p>
+                    </div>
+                </a>
+
+                <!-- روابط سطح المكتب -->
+                <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-gray-300">
+                    <a href="#home" class="hover:text-white transition">الرئيسية</a>
+                    <a href="#game-events" class="hover:text-white transition">أحداث اللعبة</a>
+                    <a href="#alliance-events" class="hover:text-white transition">أحداث التحالف</a>
+                    <a href="#roster" class="hover:text-white transition">قوة اللاعبين</a>
+                    <a href="#add-player" class="hover:text-pixa-gold transition">إضافة بياناتك</a>
+                </nav>
+
+                <!-- زر وضع المدير وزر القائمة للموبايل -->
+                <div class="flex items-center gap-2">
+                    <button id="adminToggleBtn" onclick="toggleAdminModal()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 bg-white/5 border-white/15 text-gray-200 hover:bg-pixa-red hover:border-pixa-red hover:text-white">
+                        <span id="adminStatusDot" class="w-2 h-2 rounded-full bg-gray-400"></span>
+                        <span id="adminBtnText">وضع المدير</span>
+                    </button>
+
+                    <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl bg-white/5 border border-white/10 text-gray-200 hover:bg-white/10" aria-label="فتح القائمة">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- قائمة الموبايل -->
+        <div id="mobileMenu" class="hidden md:hidden border-t border-white/10 bg-[#0D0F14]/95 px-4 py-3 space-y-2 text-sm font-semibold">
+            <a href="#home" onclick="toggleMobileMenu()" class="block py-2 px-3 rounded-lg hover:bg-white/5 text-gray-200">الرئيسية</a>
+            <a href="#game-events" onclick="toggleMobileMenu()" class="block py-2 px-3 rounded-lg hover:bg-white/5 text-gray-200">أحداث اللعبة</a>
+            <a href="#alliance-events" onclick="toggleMobileMenu()" class="block py-2 px-3 rounded-lg hover:bg-white/5 text-gray-200">أحداث التحالف</a>
+            <a href="#roster" onclick="toggleMobileMenu()" class="block py-2 px-3 rounded-lg hover:bg-white/5 text-gray-200">قوة اللاعبين</a>
+            <a href="#add-player" onclick="toggleMobileMenu()" class="block py-2 px-3 rounded-lg bg-pixa-red/20 text-pixa-red">إضافة قوة فيلقك</a>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1">
+        <!-- القسم الرئيسي (Hero Section) -->
+        <section id="home" class="relative pt-14 pb-16 sm:pt-24 sm:pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="text-center max-w-3xl mx-auto">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pixa-red/15 border border-pixa-red/40 text-red-200 text-xs sm:text-sm font-bold mb-6">
+                    <span class="w-2 h-2 rounded-full bg-pixa-red animate-pulse"></span>
+                    <span>البوابة الرسمية لتحالف PIXA في Last War: Survival</span>
+                </div>
+
+                <h1 class="text-4xl sm:text-6xl font-black text-white leading-tight mb-5">
+                    تحالف <span class="text-transparent bg-clip-text bg-gradient-to-l from-pixa-red via-red-400 to-pixa-gold">PIXA</span>
+                </h1>
+
+                <p class="text-base sm:text-xl text-gray-300 leading-relaxed mb-8">
+                    قوة، تنظيم، وسيطرة تكتيكية في ساحة المعركة. هنا تجد مواعيد أحداث اللعبة، تنسيقات الحشود الداخلية، وترتيب قوة فيالق أبطالنا.
+                </p>
+
+                <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                    <a href="#game-events" class="px-6 py-3.5 rounded-xl bg-gradient-to-l from-pixa-red to-pixa-crimson text-white font-bold text-sm sm:text-base shadow-lg shadow-pixa-red/30 hover:brightness-110 transition">
+                        استعراض الأحداث
+                    </a>
+                    <a href="#add-player" class="px-6 py-3.5 rounded-xl bg-white/5 border border-white/20 text-white font-bold text-sm sm:text-base hover:bg-white/10 hover:border-pixa-gold/60 transition">
+                        إضافة قوة فيلقك
+                    </a>
+                </div>
+            </div>
+
+            <!-- إحصائيات سريعة تتحدث تلقائياً -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mt-12 sm:mt-16">
+                <div class="glass-card rounded-2xl p-5 sm:p-6 text-center">
+                    <p class="text-xs sm:text-sm text-gray-400 font-semibold mb-1">عدد الأعضاء المسجلين</p>
+                    <p id="statMembers" class="text-3xl sm:text-4xl font-black text-white">0</p>
+                </div>
+                <div class="glass-card rounded-2xl p-5 sm:p-6 text-center border-pixa-gold/30">
+                    <p class="text-xs sm:text-sm text-gray-400 font-semibold mb-1">إجمالي قوة الفيالق (مليون)</p>
+                    <p id="statTotalPower" class="text-3xl sm:text-4xl font-black text-pixa-gold">0M</p>
+                </div>
+                <div class="glass-card rounded-2xl p-5 sm:p-6 text-center">
+                    <p class="text-xs sm:text-sm text-gray-400 font-semibold mb-1">الأحداث القادمة النشطة</p>
+                    <p id="statEvents" class="text-3xl sm:text-4xl font-black text-red-400">0</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- قسم أحداث اللعبة (Game Events) -->
+        <section id="game-events" class="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-white/10">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
+                        <span class="w-1.5 h-8 bg-pixa-red rounded-full"></span>
+                        أحداث اللعبة (Last War)
+                    </h2>
+                    <p class="text-sm text-gray-400 mt-1">أهم الفعاليات اليومية والأسبوعية والحروب مع ملخص الاستراتيجية</p>
+                </div>
+
+                <!-- أزرار التصفية -->
+                <div class="flex flex-wrap gap-2" id="gameFilterBtns">
+                    <button onclick="setGameFilter('الكل')" data-filter="الكل" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-pixa-red text-white transition">الكل</button>
+                    <button onclick="setGameFilter('يومي')" data-filter="يومي" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/5 text-gray-300 hover:bg-white/10 transition">يومي</button>
+                    <button onclick="setGameFilter('أسبوعي')" data-filter="أسبوعي" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/5 text-gray-300 hover:bg-white/10 transition">أسبوعي</button>
+                    <button onclick="setGameFilter('حرب')" data-filter="حرب" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/5 text-gray-300 hover:bg-white/10 transition">حرب</button>
+                </div>
+            </div>
+
+            <!-- زر إضافة حدث لعبة (يظهر للمدير فقط) -->
+            <div id="adminGameEventBar" class="hidden mb-6">
+                <button onclick="openEventModal('game')" class="px-4 py-2.5 rounded-xl bg-pixa-gold text-black font-extrabold text-sm hover:brightness-110 transition flex items-center gap-2">
+                    <span>+ إضافة حدث لعبة جديد</span>
+                </button>
+            </div>
+
+            <div id="gameEventsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- يتم التوليد تلقائياً عبر JavaScript -->
+            </div>
+        </section>
+
+        <!-- قسم أحداث التحالف (Alliance Events) -->
+        <section id="alliance-events" class="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-white/10">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
+                        <span class="w-1.5 h-8 bg-pixa-gold rounded-full"></span>
+                        أحداث وتنسيقات تحالف PIXA
+                    </h2>
+                    <p class="text-sm text-gray-400 mt-1">مواعيد المارشال، تجمعات الحشود، وتعليمات القادة (R4 / R5)</p>
+                </div>
+
+                <button id="addAllianceEventBtn" onclick="openEventModal('alliance')" class="px-4 py-2.5 rounded-xl bg-white/5 border border-pixa-gold/40 text-pixa-gold font-bold text-sm hover:bg-pixa-gold hover:text-black transition flex items-center gap-2 self-start sm:self-auto">
+                    <span>إدارة / إضافة حدث</span>
+                </button>
+            </div>
+
+            <div id="allianceEventsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- يتم التوليد تلقائياً عبر JavaScript -->
+            </div>
+        </section>
+
+        <!-- قسم معلومات اللاعبين وقوة الفيالق (Player Roster) -->
+        <section id="roster" class="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-white/10">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
+                        <span class="w-1.5 h-8 bg-pixa-red rounded-full"></span>
+                        سجل اللاعبين وقوة الفيالق
+                    </h2>
+                    <p class="text-sm text-gray-400 mt-1">ابحث أو رتب أبطال تحالف PIXA حسب القوة، الرتبة، أو نوع الفيلق الأساسي</p>
+                </div>
+            </div>
+
+            <!-- أدوات البحث والفرز -->
+            <div class="glass-card rounded-2xl p-4 mb-6 flex flex-col sm:flex-row gap-3">
+                <div class="flex-1 relative">
+                    <input type="text" id="searchPlayerInput" oninput="renderRoster()" placeholder="ابحث باسم اللاعب (IGN)..." class="w-full bg-[#0A0B0E] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-pixa-red">
+                </div>
+                <select id="filterSquadType" onchange="renderRoster()" class="bg-[#0A0B0E] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-gray-200 focus:outline-none focus:border-pixa-red">
+                    <option value="الكل">كل أنواع الفيالق</option>
+                    <option value="دبابات">دبابات (Tanks)</option>
+                    <option value="طائرات">طائرات (Aircraft)</option>
+                    <option value="صواريخ">صواريخ (Missile)</option>
+                </select>
+                <select id="sortRosterSelect" onchange="renderRoster()" class="bg-[#0A0B0E] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-gray-200 focus:outline-none focus:border-pixa-red">
+                    <option value="power_desc">الأعلى قوة أولاً</option>
+                    <option value="power_asc">الأقل قوة أولاً</option>
+                    <option value="rank_desc">الأعلى رتبة (R5 → R1)</option>
+                    <option value="name_asc">الاسم (أبجدياً)</option>
+                </select>
+            </div>
+
+            <!-- جدول الأعضاء المتجاوب -->
+            <div class="glass-card rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse min-w-[640px]">
+                        <thead>
+                            <tr class="bg-white/5 border-b border-white/10 text-xs sm:text-sm text-gray-300">
+                                <th class="py-3.5 px-4 font-bold">#</th>
+                                <th class="py-3.5 px-4 font-bold">اسم اللاعب (IGN)</th>
+                                <th class="py-3.5 px-4 font-bold">الرتبة</th>
+                                <th class="py-3.5 px-4 font-bold">نوع الفيلق</th>
+                                <th class="py-3.5 px-4 font-bold">قوة الفيلق</th>
+                                <th class="py-3.5 px-4 font-bold">ملاحظات / الأبطال</th>
+                                <th id="rosterAdminColHeader" class="py-3.5 px-4 font-bold hidden">إدارة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rosterTableBody" class="divide-y divide-white/5 text-sm">
+                            <!-- يتم التوليد تلقائياً عبر JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="emptyRosterMsg" class="hidden py-10 text-center text-gray-400 text-sm">
+                    لا يوجد لاعبون مطابقون للبحث الحالي.
+                </div>
+            </div>
+        </section>
+
+        <!-- نموذج إضافة / تحديث بيانات اللاعب -->
+        <section id="add-player" class="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto border-t border-white/10">
+            <div class="glass-card rounded-3xl p-6 sm:p-8 border-pixa-red/30">
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl sm:text-3xl font-black text-white">أضف أو حدّث قوة فيلقك</h2>
+                    <p class="text-sm text-gray-400 mt-1">أدخل نفس اسمك داخل اللعبة لتحديث بياناتك تلقائياً دون تكرار</p>
+                </div>
+
+                <form id="playerForm" onsubmit="handlePlayerSubmit(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">اسم اللاعب داخل اللعبة (IGN) *</label>
+                        <input type="text" id="pName" required placeholder="مثال: TR_Kral" class="w-full bg-[#0A0B0E] border border-white/15 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-pixa-red">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">الرتبة *</label>
+                        <select id="pRank" required class="w-full bg-[#0A0B0E] border border-white/15 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-pixa-red">
+                            <option value="R5">R5 - القائد</option>
+                            <option value="R4">R4 - مسؤول</option>
+                            <option value="R3" selected>R3 - عضو مخضرم</option>
+                            <option value="R2">R2 - عضو</option>
+                            <option value="R1">R1 - جديد</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">نوع الفيلق الأساسي *</label>
+                        <select id="pSquadType" required class="w-full bg-[#0A0B0E] border border-white/15 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-pixa-red">
+                            <option value="دبابات">دبابات (Tanks)</option>
+                            <option value="طائرات">طائرات (Aircraft)</option>
+                            <option value="صواريخ">صواريخ (Missile)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">قوة الفيلق بالمليون (M) *</label>
+                        <input type="number" step="0.1" min="0.1" id="pPower" required placeholder="مثال: 34.5" class="w-full bg-[#0A0B0E] border border-white/15 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-pixa-red">
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">ملاحظات اختيارية (مستوى القاعدة / الأبطال)</label>
+                        <input type="text" id="pNotes" placeholder="مثال: HQ 30 - Kim & DVA Full Gear" class="w-full bg-[#0A0B0E] border border-white/15 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-pixa-red">
+                    </div>
+
+                    <div class="sm:col-span-2 pt-2">
+                        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-l from-pixa-red to-pixa-crimson text-white font-black text-base shadow-lg shadow-pixa-red/25 hover:brightness-110 transition">
+                            حفظ البيانات في سجل PIXA
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- تذييل الصفحة (Footer) -->
+    <footer class="border-t border-white/10 bg-[#08090C]/90 py-8 px-4 sm:px-6 lg:px-8 mt-10">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-center sm:text-right">
+                <p class="font-black text-white text-lg">تحالف <span class="text-pixa-red">PIXA</span></p>
+                <p class="text-xs text-gray-400">جميع الحقوق محفوظة</p>
+            </div>
+
+            <!-- أزرار النسخ الاحتياطي JSON -->
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <button onclick="exportDataJSON()" class="px-3.5 py-2 rounded-xl bg-white/5 border border-white/15 text-xs font-bold text-gray-200 hover:bg-white/10 transition">
+                    تصدير البيانات JSON
+                </button>
+                <label class="px-3.5 py-2 rounded-xl bg-white/5 border border-white/15 text-xs font-bold text-gray-200 hover:bg-white/10 transition cursor-pointer">
+                    استعادة نسخة JSON
+                    <input type="file" id="importJsonInput" accept=".json" onchange="importDataJSON(event)" class="hidden">
+                </label>
+            </div>
+        </div>
+    </footer>
+
+    <!-- نافذة تسجيل دخول المدير (Admin Login Modal) -->
+    <div id="adminModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="glass-card rounded-2xl w-full max-w-sm p-6 border-pixa-red/40">
+            <h3 class="text-xl font-black text-white mb-2" id="adminModalTitle">تسجيل دخول المدير</h3>
+            <p class="text-xs text-gray-400 mb-4" id="adminModalDesc">أدخل كلمة مرور المدير لتفعيل إضافة وحذف الأحداث واللاعبين.</p>
+            <div id="adminLoginForm">
+                <input type="password" id="adminPasswordInput" placeholder="كلمة المرور" class="w-full bg-[#0A0B0E] border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white mb-4 focus:outline-none focus:border-pixa-red">
+                <div class="flex gap-2">
+                    <button onclick="loginAdmin()" class="flex-1 py-2.5 rounded-xl bg-pixa-red text-white font-bold text-sm hover:brightness-110 transition">دخول</button>
+                    <button onclick="closeAdminModal()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-gray-200 font-bold text-sm hover:bg-white/15 transition">إلغاء</button>
+                </div>
+            </div>
+            <div id="adminLogoutBox" class="hidden">
+                <p class="text-sm text-green-400 font-bold mb-4">أنت الآن في وضع المدير. يمكنك تعديل وحذف المحتوى.</p>
+                <div class="flex gap-2">
+                    <button onclick="logoutAdmin()" class="flex-1 py-2.5 rounded-xl bg-pixa-red text-white font-bold text-sm hover:brightness-110 transition">تسجيل خروج</button>
+                    <button onclick="closeAdminModal()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-gray-200 font-bold text-sm hover:bg-white/15 transition">إغلاق</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة حدث (Event Modal) -->
+    <div id="eventModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="glass-card rounded-2xl w-full max-w-md p-6 border-pixa-gold/40">
+            <h3 class="text-xl font-black text-white mb-4" id="eventModalTitle">إضافة حدث جديد</h3>
+            <form id="eventForm" onsubmit="handleEventSubmit(event)" class="space-y-3">
+                <input type="hidden" id="evScope">
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1">اسم الحدث *</label>
+                    <input type="text" id="evTitle" required placeholder="مثال: اجتماع المارشال" class="w-full bg-[#0A0B0E] border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-pixa-gold">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">اليوم / الوقت *</label>
+                        <input type="text" id="evTime" required placeholder="مثال: الجمعة 21:00 UTC" class="w-full bg-[#0A0B0E] border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-pixa-gold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">التصنيف *</label>
+                        <select id="evCategory" class="w-full bg-[#0A0B0E] border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-pixa-gold">
+                            <option value="يومي">يومي</option>
+                            <option value="أسبوعي">أسبوعي</option>
+                            <option value="حرب">حرب</option>
+                            <option value="تحالف">تحالف</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1">المكافآت / الأهمية *</label>
+                    <input type="text" id="evReward" required placeholder="مثال: جواهر + شظايا UR" class="w-full bg-[#0A0B0E] border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-pixa-gold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1">الشرح / الاستراتيجية *</label>
+                    <textarea id="evDesc" rows="3" required placeholder="اكتب تعليمات الحدث بشكل مختصر..." class="w-full bg-[#0A0B0E] border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-pixa-gold"></textarea>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-pixa-gold text-black font-black text-sm hover:brightness-110 transition">حفظ الحدث</button>
+                    <button type="button" onclick="closeEventModal()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-gray-200 font-bold text-sm hover:bg-white/15 transition">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- حاوية الرسائل المنبثقة (Toast) -->
+    <div id="toastContainer" class="fixed bottom-5 left-5 right-5 sm:right-auto sm:w-80 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        // ==========================================
+        // إعدادات التخزين المحلي وكلمة مرور المدير
+        // ==========================================
+        const STORAGE_KEY = 'PIXA_LASTWAR_DATA_V1';
+        const ADMIN_PASS = 'ABANOZ_PIXA_TR'; // يمكنك تغيير كلمة مرور المدير من هنا
+
+        let isAdmin = false;
+        let currentGameFilter = 'الكل';
+
+        // البيانات الافتراضية لتبدأ الصفحة بشكل حي
+        const defaultData = {
+            gameEvents: [
+                {
+                    id: 'g1',
+                    title: 'حرب التحالفات (Alliance Duel VS)',
+                    category: 'أسبوعي',
+                    time: 'طوال الأسبوع (السبت القتال)',
+                    reward: 'صناديق VS + ميداليات شجاعة + جواهر',
+                    desc: 'التزم بمهام كل يوم (رادار، بناء، أبحاث، درون، تدريب). لا تفتح الصناديق خارج يومها المحدد، ويوم السبت هو يوم الضربات.'
+                },
+                {
+                    id: 'g2',
+                    title: 'معركة الكابيتول (Capitol War)',
+                    category: 'حرب',
+                    time: 'السبت 14:00 بتوقيت السيرفر',
+                    reward: 'ألقاب السيرفر + تسريعات ومكافآت ضخمة',
+                    desc: 'التجمع قرب المنطقة الطينية قبل 15 دقيقة. اتبع تعليمات R5/R4 في الحشود والدرع (Shield) وتجنب الفردية.'
+                },
+                {
+                    id: 'g3',
+                    title: 'القطار اليومي (Alliance Train)',
+                    category: 'يومي',
+                    time: 'يومياً عند تجديد اليوم',
+                    reward: 'شظايا UR + مواد عتاد + موارد',
+                    desc: 'توزيع القطار يتم حسب أولوية القيادة والمساهمة في VS. يرجى حماية القطار وعدم نسيان وقت الانطلاق.'
+                },
+                {
+                    id: 'g4',
+                    title: 'هجوم الدرون والزومبي (Zombie Invasion)',
+                    category: 'أسبوعي',
+                    time: 'كل أسبوعين (3 أيام)',
+                    reward: 'أجزاء درون + عملات استبدال نادرة',
+                    desc: 'افتح الراليات باستمرار لزعماء الزومبي. ساعد أعضاء التحالف الأقل قوة بالانضمام لرالياتهم.'
+                }
+            ],
+            allianceEvents: [
+                {
+                    id: 'a1',
+                    title: 'حشد المارشال الداخلي (Marshal Guard)',
+                    category: 'تحالف',
+                    time: 'الأربعاء والسبت 20:00 UTC',
+                    reward: 'نقاط تحالف + صناديق مارشال',
+                    desc: 'يرجى تشغيل أقوى فيلق في الرالي فقط، والبدء عند إشارة القائد في دردشة التحالف لضمان أقصى ضرر.'
+                },
+                {
+                    id: 'a2',
+                    title: 'اجتماع قادة PIXA وتنظيم الحصون',
+                    category: 'تحالف',
+                    time: 'الأحد 19:30 UTC',
+                    reward: 'توزيع الأدوار والمهام الأسبوعية',
+                    desc: 'مناقشة خطة الحرب القادمة وتحديث قوائم قوة الفيالق. يُرجى من الجميع تحديث قوتهم في جدول الموقع قبل الاجتماع.'
+                }
+            ],
+            players: [
+                { id: 'p1', name: 'PIXA_Ottoman', rank: 'R5', squadType: 'دبابات', power: 42.8, notes: 'HQ 30 - Kim / Stetmann / Williams' },
+                { id: 'p2', name: 'TR_Bozkurt', rank: 'R4', squadType: 'طائرات', power: 39.4, notes: 'HQ 30 - DVA Full Exclusive' },
+                { id: 'p3', name: 'Sniper_SY', rank: 'R4', squadType: 'دبابات', power: 35.2, notes: 'HQ 29 - قائد حشود' },
+                { id: 'p4', name: 'ShadowTR', rank: 'R3', squadType: 'صواريخ', power: 31.6, notes: 'HQ 28 - Tesla Main' },
+                { id: 'p5', name: 'DesertWolf', rank: 'R2', squadType: 'دبابات', power: 26.5, notes: 'HQ 27 - نشط في VS' }
+            ]
+        };
+
+        let appData = loadData();
+
+        // تحميل البيانات من localStorage
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultData));
+                    return structuredClone(defaultData);
+                }
+                return JSON.parse(raw);
+            } catch (e) {
+                return structuredClone(defaultData);
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                showToast('تعذر الحفظ في المتصفح', 'error');
+            }
+        }
+
+        // تحديث كل الواجهة
+        function renderAll() {
+            updateStats();
+            renderGameEvents();
+            renderAllianceEvents();
+            renderRoster();
+            updateAdminUI();
+        }
+
+        function updateStats() {
+            const totalMembers = appData.players.length;
+            const totalPower = appData.players.reduce((sum, p) => sum + (parseFloat(p.power) || 0), 0);
+            const totalEvents = appData.gameEvents.length + appData.allianceEvents.length;
+
+            document.getElementById('statMembers').textContent = totalMembers;
+            document.getElementById('statTotalPower').textContent = totalPower.toFixed(1) + 'M';
+            document.getElementById('statEvents').textContent = totalEvents;
+        }
+
+        // تصفية أحداث اللعبة
+        function setGameFilter(filter) {
+            currentGameFilter = filter;
+            document.querySelectorAll('#gameFilterBtns .filter-btn').forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.className = 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-pixa-red text-white transition';
+                } else {
+                    btn.className = 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/5 text-gray-300 hover:bg-white/10 transition';
+                }
+            });
+            renderGameEvents();
+        }
+
+        function getCategoryBadgeClass(cat) {
+            if (cat === 'حرب') return 'bg-red-500/20 text-red-300 border-red-500/40';
+            if (cat === 'أسبوعي') return 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+            if (cat === 'يومي') return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+            return 'bg-blue-500/20 text-blue-300 border-blue-500/40';
+        }
+
+        function renderGameEvents() {
+            const grid = document.getElementById('gameEventsGrid');
+            const filtered = currentGameFilter === 'الكل'
+                ? appData.gameEvents
+                : appData.gameEvents.filter(e => e.category === currentGameFilter);
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-8 text-center text-gray-400">لا توجد أحداث ضمن هذا التصنيف حالياً.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(ev => `
+                <article class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg border ${getCategoryBadgeClass(ev.category)}">${ev.category}</span>
+                            ${isAdmin ? `<button onclick="deleteEvent('game', '${ev.id}')" class="text-xs text-red-400 hover:text-red-300 font-bold">حذف</button>` : ''}
+                        </div>
+                        <h3 class="text-lg font-extrabold text-white mb-2">${escapeHtml(ev.title)}</h3>
+                        <p class="text-xs text-pixa-gold font-bold mb-1">الوقت: ${escapeHtml(ev.time)}</p>
+                        <p class="text-xs text-gray-300 mb-3"><span class="text-gray-400">المكافآت:</span> ${escapeHtml(ev.reward)}</p>
+                        <p class="text-sm text-gray-300 leading-relaxed">${escapeHtml(ev.desc)}</p>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function renderAllianceEvents() {
+            const grid = document.getElementById('allianceEventsGrid');
+            if (appData.allianceEvents.length === 0) {
+                grid.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-8 text-center text-gray-400">لا توجد أحداث تحالف مضافة حالياً.</div>`;
+                return;
+            }
+
+            grid.innerHTML = appData.allianceEvents.map(ev => `
+                <article class="glass-card rounded-2xl p-5 border-r-4 border-r-pixa-gold">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-pixa-gold/15 text-pixa-gold border border-pixa-gold/30">${escapeHtml(ev.category)}</span>
+                        ${isAdmin ? `<button onclick="deleteEvent('alliance', '${ev.id}')" class="text-xs text-red-400 hover:text-red-300 font-bold">حذف</button>` : ''}
+                    </div>
+                    <h3 class="text-lg font-extrabold text-white mb-1">${escapeHtml(ev.title)}</h3>
+                    <p class="text-xs text-red-300 font-bold mb-2">الموعد: ${escapeHtml(ev.time)}</p>
+                    <p class="text-xs text-gray-400 mb-2">الأهمية: ${escapeHtml(ev.reward)}</p>
+                    <p class="text-sm text-gray-300 leading-relaxed">${escapeHtml(ev.desc)}</p>
+                </article>
+            `).join('');
+        }
+
+        // ترتيب وفلترة جدول اللاعبين
+        const rankOrder = { R5: 5, R4: 4, R3: 3, R2: 2, R1: 1 };
+
+        function renderRoster() {
+            const query = document.getElementById('searchPlayerInput').value.trim().toLowerCase();
+            const squadFilter = document.getElementById('filterSquadType').value;
+            const sortBy = document.getElementById('sortRosterSelect').value;
+
+            let list = appData.players.filter(p => {
+                const matchName = p.name.toLowerCase().includes(query);
+                const matchSquad = squadFilter === 'الكل' || p.squadType === squadFilter;
+                return matchName && matchSquad;
+            });
+
+            list.sort((a, b) => {
+                if (sortBy === 'power_desc') return b.power - a.power;
+                if (sortBy === 'power_asc') return a.power - b.power;
+                if (sortBy === 'rank_desc') return (rankOrder[b.rank] || 0) - (rankOrder[a.rank] || 0) || b.power - a.power;
+                if (sortBy === 'name_asc') return a.name.localeCompare(b.name);
+                return 0;
+            });
+
+            const tbody = document.getElementById('rosterTableBody');
+            const emptyMsg = document.getElementById('emptyRosterMsg');
+
+            if (list.length === 0) {
+                tbody.innerHTML = '';
+                emptyMsg.classList.remove('hidden');
+                return;
+            }
+            emptyMsg.classList.add('hidden');
+
+            tbody.innerHTML = list.map((p, idx) => {
+                const rankClass = p.rank === 'R5' ? 'bg-pixa-red text-white' : p.rank === 'R4' ? 'bg-pixa-gold text-black' : 'bg-white/10 text-gray-200';
+                const squadIcon = p.squadType === 'دبابات' ? '🛡️' : p.squadType === 'طائرات' ? '✈️' : '🚀';
+                return `
+                    <tr class="hover:bg-white/[0.03] transition">
+                        <td class="py-3.5 px-4 text-gray-400 font-bold">${idx + 1}</td>
+                        <td class="py-3.5 px-4 font-extrabold text-white">${escapeHtml(p.name)}</td>
+                        <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-md text-xs font-black ${rankClass}">${p.rank}</span></td>
+                        <td class="py-3.5 px-4 text-gray-200 text-xs sm:text-sm">${squadIcon} ${escapeHtml(p.squadType)}</td>
+                        <td class="py-3.5 px-4 font-black text-pixa-gold">${Number(p.power).toFixed(1)}M</td>
+                        <td class="py-3.5 px-4 text-gray-400 text-xs">${escapeHtml(p.notes || '—')}</td>
+                        ${isAdmin ? `<td class="py-3.5 px-4"><button onclick="deletePlayer('${p.id}')" class="px-2.5 py-1 rounded-lg bg-red-500/20 text-red-300 text-xs font-bold hover:bg-red-500 hover:text-white transition">حذف</button></td>` : ''}
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // إضافة أو تحديث لاعب
+        function handlePlayerSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('pName').value.trim();
+            const rank = document.getElementById('pRank').value;
+            const squadType = document.getElementById('pSquadType').value;
+            const power = parseFloat(document.getElementById('pPower').value);
+            const notes = document.getElementById('pNotes').value.trim();
+
+            if (!name || isNaN(power) || power <= 0) {
+                showToast('يرجى إدخال الاسم وقوة الفيلق بشكل صحيح', 'error');
+                return;
+            }
+
+            const existingIdx = appData.players.findIndex(p => p.name.toLowerCase() === name.toLowerCase());
+            if (existingIdx !== -1) {
+                appData.players[existingIdx] = { ...appData.players[existingIdx], name, rank, squadType, power, notes };
+                showToast(`تم تحديث بيانات ${name} بنجاح`, 'success');
+            } else {
+                appData.players.push({
+                    id: 'p_' + Date.now(),
+                    name, rank, squadType, power, notes
+                });
+                showToast(`تمت إضافة ${name} إلى سجل تحالف PIXA`, 'success');
+            }
+
+            saveData();
+            renderAll();
+            document.getElementById('playerForm').reset();
+            document.getElementById('roster').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function deletePlayer(id) {
+            if (!isAdmin) return;
+            appData.players = appData.players.filter(p => p.id !== id);
+            saveData();
+            renderAll();
+            showToast('تم حذف اللاعب من السجل', 'success');
+        }
+
+        // إدارة الأحداث (وضع المدير)
+        function openEventModal(scope) {
+            if (!isAdmin) {
+                showToast('يرجى تفعيل وضع المدير أولاً لإضافة الأحداث', 'error');
+                toggleAdminModal();
+                return;
+            }
+            document.getElementById('evScope').value = scope;
+            document.getElementById('eventModalTitle').textContent = scope === 'game' ? 'إضافة حدث لعبة جديد' : 'إضافة حدث تحالف جديد';
+            document.getElementById('evCategory').value = scope === 'game' ? 'أسبوعي' : 'تحالف';
+            document.getElementById('eventModal').classList.remove('hidden');
+        }
+
+        function closeEventModal() {
+            document.getElementById('eventModal').classList.add('hidden');
+            document.getElementById('eventForm').reset();
+        }
+
+        function handleEventSubmit(e) {
+            e.preventDefault();
+            const scope = document.getElementById('evScope').value;
+            const newEv = {
+                id: 'ev_' + Date.now(),
+                title: document.getElementById('evTitle').value.trim(),
+                time: document.getElementById('evTime').value.trim(),
+                category: document.getElementById('evCategory').value,
+                reward: document.getElementById('evReward').value.trim(),
+                desc: document.getElementById('evDesc').value.trim()
+            };
+
+            if (scope === 'game') {
+                appData.gameEvents.unshift(newEv);
+            } else {
+                appData.allianceEvents.unshift(newEv);
+            }
+            saveData();
+            renderAll();
+            closeEventModal();
+            showToast('تمت إضافة الحدث بنجاح', 'success');
+        }
+
+        function deleteEvent(scope, id) {
+            if (!isAdmin) return;
+            if (scope === 'game') {
+                appData.gameEvents = appData.gameEvents.filter(e => e.id !== id);
+            } else {
+                appData.allianceEvents = appData.allianceEvents.filter(e => e.id !== id);
+            }
+            saveData();
+            renderAll();
+            showToast('تم حذف الحدث', 'success');
+        }
+
+        // نافذة وضع المدير
+        function toggleAdminModal() {
+            document.getElementById('adminModal').classList.remove('hidden');
+            if (isAdmin) {
+                document.getElementById('adminLoginForm').classList.add('hidden');
+                document.getElementById('adminLogoutBox').classList.remove('hidden');
+            } else {
+                document.getElementById('adminLoginForm').classList.remove('hidden');
+                document.getElementById('adminLogoutBox').classList.add('hidden');
+                document.getElementById('adminPasswordInput').value = '';
+            }
+        }
+
+        function closeAdminModal() {
+            document.getElementById('adminModal').classList.add('hidden');
+        }
+
+        function loginAdmin() {
+            const pass = document.getElementById('adminPasswordInput').value;
+            if (pass === ADMIN_PASS) {
+                isAdmin = true;
+                closeAdminModal();
+                renderAll();
+                showToast('تم تفعيل وضع المدير بنجاح', 'success');
+            } else {
+                showToast('كلمة المرور غير صحيحة', 'error');
+            }
+        }
+
+        function logoutAdmin() {
+            isAdmin = false;
+            closeAdminModal();
+            renderAll();
+            showToast('تم تسجيل الخروج من وضع المدير', 'success');
+        }
+
+        function updateAdminUI() {
+            const dot = document.getElementById('adminStatusDot');
+            const text = document.getElementById('adminBtnText');
+            const gameBar = document.getElementById('adminGameEventBar');
+            const rosterHeader = document.getElementById('rosterAdminColHeader');
+
+            if (isAdmin) {
+                dot.className = 'w-2 h-2 rounded-full bg-green-400 animate-pulse';
+                text.textContent = 'المدير نشط';
+                gameBar.classList.remove('hidden');
+                rosterHeader.classList.remove('hidden');
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-gray-400';
+                text.textContent = 'وضع المدير';
+                gameBar.classList.add('hidden');
+                rosterHeader.classList.add('hidden');
+            }
+        }
+
+        // تصدير واستعادة النسخة الاحتياطية JSON
+        function exportDataJSON() {
+            const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `PIXA_Backup_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم تصدير النسخة الاحتياطية JSON', 'success');
+        }
+
+        function importDataJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && Array.isArray(parsed.players) && Array.isArray(parsed.gameEvents) && Array.isArray(parsed.allianceEvents)) {
+                        appData = parsed;
+                        saveData();
+                        renderAll();
+                        showToast('تمت استعادة البيانات بنجاح!', 'success');
+                    } else {
+                        showToast('صيغة الملف غير صالحة', 'error');
+                    }
+                } catch {
+                    showToast('تعذر قراءة ملف JSON', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // أدوات مساعدة
+        function toggleMobileMenu() {
+            document.getElementById('mobileMenu').classList.toggle('hidden');
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            const bg = type === 'error' ? 'bg-red-600/95 border-red-400/50' : 'bg-emerald-600/95 border-emerald-400/50';
+            el.className = `toast-anim pointer-events-auto px-4 py-3 rounded-xl border text-white text-sm font-bold shadow-xl ${bg}`;
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 3200);
+        }
+
+        // التشغيل الأولي
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+        renderAll();
+    </script>
+</body>
+</html>
